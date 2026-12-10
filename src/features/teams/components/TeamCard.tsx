@@ -1,30 +1,56 @@
+import { useState } from 'react';
+import { Feather } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Team } from '../types';
 import { colors, radius, spacing, typography } from '../../../theme';
 
-export function TeamCard({ team, onPress }: { team: Team; onPress: () => void }) {
+type TeamCardProps = {
+  team: Team;
+  isFavourite: boolean;
+  onPress: () => void;
+  onToggleFavourite: () => void;
+};
+
+export function TeamCard({ team, isFavourite, onPress, onToggleFavourite }: TeamCardProps) {
+  const [badgeFailed, setBadgeFailed] = useState(false);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`View ${team.name} details`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      {team.badge ? (
-        <Image source={{ uri: team.badge }} style={styles.badge} resizeMode="contain" />
-      ) : (
-        <View style={styles.badgeFallback}>
-          <Text style={styles.fallbackLetter}>{team.name.charAt(0).toUpperCase()}</Text>
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`View ${team.name} details`}
+        onPress={onPress}
+        style={({ pressed }) => [styles.team, pressed && styles.pressed]}
+      >
+        {team.badge && !badgeFailed ? (
+          <Image source={{ uri: team.badge }} style={styles.badge} resizeMode="contain" onError={() => setBadgeFailed(true)} />
+        ) : (
+          <View style={styles.badgeFallback}>
+            <Text style={styles.fallbackLetter}>{team.name.charAt(0).toUpperCase()}</Text>
+          </View>
+        )}
+        <View style={styles.info}>
+          <Text numberOfLines={1} style={styles.name}>{team.name}</Text>
+          <Text numberOfLines={1} style={styles.league}>{team.league}</Text>
+          <Text numberOfLines={1} style={styles.stadium}>{team.stadium ?? 'Stadium details unavailable'}</Text>
         </View>
-      )}
-      <View style={styles.info}>
-        <Text numberOfLines={1} style={styles.name}>{team.name}</Text>
-        <Text numberOfLines={1} style={styles.league}>{team.league}</Text>
-        <Text numberOfLines={1} style={styles.stadium}>{team.stadium ?? 'Stadium details unavailable'}</Text>
-      </View>
-      <Text style={styles.chevron}>›</Text>
-    </Pressable>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={isFavourite ? `Remove ${team.name} from favourites` : `Add ${team.name} to favourites`}
+        accessibilityState={{ selected: isFavourite }}
+        onPress={onToggleFavourite}
+        style={({ pressed }) => [styles.favourite, pressed && styles.pressed]}
+      >
+        <Feather
+          name="heart"
+          size={21}
+          color={isFavourite ? colors.primary : colors.textSecondary}
+          fill={isFavourite ? colors.primary : 'transparent'}
+        />
+      </Pressable>
+    </View>
   );
 }
 
@@ -37,15 +63,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.card,
-    padding: spacing.md,
-    gap: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
   },
-  pressed: { opacity: 0.82 },
-  badge: { width: 60, height: 60 },
+  team: { flex: 1, minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  pressed: { opacity: 0.78 },
+  badge: { width: 56, height: 56 },
   badgeFallback: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: '#3B3424',
     alignItems: 'center',
     justifyContent: 'center',
@@ -56,4 +83,5 @@ const styles = StyleSheet.create({
   league: { color: colors.primary, ...typography.caption },
   stadium: { color: colors.textSecondary, ...typography.caption },
   chevron: { color: colors.primary, fontSize: 28, paddingHorizontal: spacing.xs },
+  favourite: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

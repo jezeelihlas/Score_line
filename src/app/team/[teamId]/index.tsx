@@ -119,9 +119,10 @@ export default function TeamDetailsRoute() {
 
       <View style={styles.actions}>
         <AppButton
-          label="Add a personal note or photo"
+          label={isFavourite ? 'Add a personal note or photo' : 'Favourite this team to add a note or photo'}
           onPress={() => router.push({ pathname: '/team/[teamId]/note', params: { teamId: team.id } })}
           variant="secondary"
+          disabled={!isFavourite}
         />
       </View>
     </ScrollView>

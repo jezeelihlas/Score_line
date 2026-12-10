@@ -8,6 +8,8 @@ import { StatusBar } from 'expo-status-bar';
 import { fetchCurrentUser, isUnauthorized, refreshSession } from '../api/authApi';
 import { loadAuthSession, saveAuthSession, clearAuthSession } from '../features/auth/authStorage';
 import { sessionRestored } from '../features/auth/authSlice';
+import { favouritesHydrated } from '../features/favourites/favouritesSlice';
+import { loadFavourites } from '../features/favourites/favouritesStorage';
 import { store } from '../state/store';
 import { useAppDispatch, useAppSelector } from '../state/hooks';
 import { colors, spacing, typography } from '../theme';
@@ -21,7 +23,8 @@ function SessionBootstrap() {
   useEffect(() => {
     let active = true;
     const restore = async () => {
-      const session = await loadAuthSession();
+      const [session, savedFavourites] = await Promise.all([loadAuthSession(), loadFavourites()]);
+      if (active) dispatch(favouritesHydrated(savedFavourites));
       if (!session) {
         if (active) dispatch(sessionRestored(null));
         return;

@@ -14,9 +14,10 @@ import { useGetPremierLeagueTeamsQuery } from '../../../api/sportsApi';
 import { EmptyState } from '../../../components/EmptyState';
 import { ErrorState } from '../../../components/ErrorState';
 import { LoadingState } from '../../../components/LoadingState';
-import { useAppSelector } from '../../../state/hooks';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import { colors, radius, spacing, typography } from '../../../theme';
 import { TeamCard } from '../components/TeamCard';
+import { toggleFavourite } from '../../favourites/favouritesSlice';
 
 function queryErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'data' in error) {
@@ -30,7 +31,9 @@ function queryErrorMessage(error: unknown): string {
 
 export default function HomeScreen() {
   const { data: teams = [], error, isLoading, isFetching, refetch } = useGetPremierLeagueTeamsQuery();
+  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const favourites = useAppSelector((state) => state.favourites.teams);
   const [search, setSearch] = useState('');
 
   const filteredTeams = useMemo(() => {
@@ -55,7 +58,9 @@ export default function HomeScreen() {
         renderItem={({ item }) => (
           <TeamCard
             team={item}
+            isFavourite={Boolean(favourites[item.id])}
             onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
+            onToggleFavourite={() => dispatch(toggleFavourite(item))}
           />
         )}
         contentContainerStyle={styles.listContent}
