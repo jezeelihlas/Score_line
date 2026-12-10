@@ -33,14 +33,16 @@ export default function FavouritesScreen() {
         </View>
       )}
       renderItem={({ item }) => (
-        <TeamCard
-          team={item}
-          isFavourite
-          hasNote={Boolean(notes[item.id])}
-          hasPhoto={Boolean(photos[item.id])}
-          onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
-          onToggleFavourite={() => dispatch(toggleFavourite(item))}
-        />
+        <View style={styles.cardContainer}>
+          <TeamCard
+            team={item}
+            isFavourite
+            hasNote={Boolean(notes[item.id])}
+            hasPhoto={Boolean(photos[item.id])}
+            onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
+            onToggleFavourite={() => dispatch(toggleFavourite(item))}
+          />
+        </View>
       )}
       ListEmptyComponent={(
         <EmptyState
@@ -54,7 +56,8 @@ export default function FavouritesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, paddingBottom: spacing.xl },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: spacing.md, paddingBottom: spacing.xl },
+  cardContainer: { width: '100%' },
   emptyContent: { flexGrow: 1 },
   header: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingBottom: spacing.md },
   title: { color: colors.text, ...typography.heading },

@@ -40,7 +40,15 @@ export default function ProfileRoute() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.lg, backgroundColor: colors.background, alignItems: 'center' },
+  container: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    padding: spacing.lg,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+  },
   avatar: {
     width: 80,
     height: 80,

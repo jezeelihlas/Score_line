@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#3B3424',
+    backgroundColor: colors.fallbackSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -56,12 +57,14 @@ export default function HomeScreen() {
         data={filteredTeams}
         keyExtractor={(team) => team.id}
         renderItem={({ item }) => (
-          <TeamCard
-            team={item}
-            isFavourite={Boolean(favourites[item.id])}
-            onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
-            onToggleFavourite={() => dispatch(toggleFavourite(item))}
-          />
+          <View style={styles.cardContainer}>
+            <TeamCard
+              team={item}
+              isFavourite={Boolean(favourites[item.id])}
+              onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
+              onToggleFavourite={() => dispatch(toggleFavourite(item))}
+            />
+          </View>
         )}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -83,9 +86,14 @@ export default function HomeScreen() {
                 style={styles.searchInput}
               />
               {search ? (
-                <Text onPress={() => setSearch('')} accessibilityRole="button" style={styles.clear}>
-                  Clear
-                </Text>
+                <Pressable
+                  onPress={() => setSearch('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear team search"
+                  style={styles.clearButton}
+                >
+                  <Text style={styles.clear}>Clear</Text>
+                </Pressable>
               ) : null}
             </View>
             <View style={styles.sectionRow}>
@@ -118,6 +126,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   listContent: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
+  cardContainer: { width: '100%', maxWidth: 600, alignSelf: 'center' },
   header: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingTop: spacing.md, paddingBottom: spacing.md },
   brand: { color: colors.primary, ...typography.caption, letterSpacing: 2 },
   greeting: { color: colors.text, ...typography.heading, marginTop: spacing.md },
@@ -136,6 +145,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { color: colors.text, ...typography.body, flex: 1, minHeight: 48 },
   clear: { color: colors.primary, ...typography.caption, padding: spacing.xs },
+  clearButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: spacing.lg },
   sectionTitle: { color: colors.text, ...typography.title },
   count: { color: colors.textSecondary, ...typography.caption },

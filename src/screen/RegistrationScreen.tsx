@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '../components/AppButton';
 import { AppInput } from '../components/AppInput';
@@ -60,11 +61,12 @@ export default function RegistrationScreen({
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
           <Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel="Back to login">
             <Feather name="arrow-left" size={20} color={colors.text} />
@@ -98,18 +100,20 @@ export default function RegistrationScreen({
 
           <View style={styles.loginRow}>
             <Text style={styles.loginHint}>Already have an account? </Text>
-            <Pressable onPress={onLogin} accessibilityRole="link" hitSlop={8}>
+            <Pressable onPress={onLogin} accessibilityRole="link" style={styles.linkButton}>
               <Text style={styles.loginLink}>Sign in</Text>
             </Pressable>
           </View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+       </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center' },
   container: {
     width: '100%',
@@ -148,5 +152,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   loginHint: { color: colors.textSecondary, ...typography.body },
+  linkButton: { minHeight: 44, justifyContent: 'center' },
   loginLink: { color: colors.primary, ...typography.body, fontWeight: '700' },
 });

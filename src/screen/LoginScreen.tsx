@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '../components/AppButton';
 import { AppInput } from '../components/AppInput';
@@ -45,11 +46,12 @@ export default function LoginScreen({
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
           <Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel="Back to welcome">
             <Feather name="arrow-left" size={20} color={colors.text} />
@@ -110,18 +112,20 @@ export default function LoginScreen({
 
           <View style={styles.registerRow}>
             <Text style={styles.registerHint}>New to Scoreline? </Text>
-            <Pressable onPress={onRegister} accessibilityRole="link" hitSlop={8}>
+            <Pressable onPress={onRegister} accessibilityRole="link" style={styles.linkButton}>
               <Text style={styles.registerLink}>Create an account</Text>
             </Pressable>
           </View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+       </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center' },
   container: {
     width: '100%',
@@ -161,7 +165,7 @@ const styles = StyleSheet.create({
   visibilityText: { color: colors.primary, ...typography.caption, fontWeight: '600' },
   apiError: {
     color: colors.error,
-    backgroundColor: '#2B1D1D',
+    backgroundColor: colors.errorSurface,
     borderRadius: radius.sm,
     padding: spacing.md,
     ...typography.caption,
@@ -175,5 +179,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   registerHint: { color: colors.textSecondary, ...typography.body },
+  linkButton: { minHeight: 44, justifyContent: 'center' },
   registerLink: { color: colors.primary, ...typography.body, fontWeight: '700' },
 });

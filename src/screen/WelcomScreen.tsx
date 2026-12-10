@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '../components/AppButton';
 import { colors, radius, spacing, typography } from '../theme';
@@ -13,11 +14,12 @@ export default function WelcomeScreen({ onGetStarted, onLogin }: WelcomeScreenPr
   const compact = width < 380;
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.content}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+       <View style={styles.content}>
         <View style={styles.brandRow}>
           <View style={styles.brandMark}>
             <Text style={styles.brandMarkText}>S</Text>
@@ -57,12 +59,14 @@ export default function WelcomeScreen({ onGetStarted, onLogin }: WelcomeScreenPr
         </View>
 
         <Text style={styles.footer}>THE HOME OF YOUR SPORTS PASSION</Text>
-      </View>
-    </ScrollView>
+       </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
   scrollContent: { flexGrow: 1, backgroundColor: colors.background },
   content: {
     flexGrow: 1,
@@ -101,21 +105,21 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: '#42371F',
+    backgroundColor: colors.heroGlow,
     opacity: 0.65,
   },
   pitch: {
     width: 182,
     height: 182,
     borderWidth: 1,
-    borderColor: '#76643B',
+    borderColor: colors.heroLine,
     borderRadius: 91,
     justifyContent: 'center',
     alignItems: 'center',
     transform: [{ rotate: '-18deg' }],
   },
-  pitchLine: { position: 'absolute', width: 1, height: '100%', backgroundColor: '#76643B' },
-  pitchCircle: { width: 58, height: 58, borderWidth: 1, borderColor: '#76643B', borderRadius: 29 },
+  pitchLine: { position: 'absolute', width: 1, height: '100%', backgroundColor: colors.heroLine },
+  pitchCircle: { width: 58, height: 58, borderWidth: 1, borderColor: colors.heroLine, borderRadius: 29 },
   pitchBall: {
     position: 'absolute',
     width: 76,
@@ -136,7 +140,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
-    backgroundColor: '#1D1D1D',
+    backgroundColor: colors.heroTag,
   },
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
   liveText: { color: colors.textSecondary, fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
@@ -168,7 +172,7 @@ const styles = StyleSheet.create({
   },
   actions: { gap: spacing.xs, marginTop: spacing.lg },
   footer: {
-    color: '#777777',
+    color: colors.textMuted,
     fontSize: 10,
     letterSpacing: 1.8,
     fontWeight: '600',
