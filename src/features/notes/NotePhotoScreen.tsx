@@ -39,12 +39,6 @@ export default function NotePhotoScreen({ teamId }: { teamId: string }) {
   const stagedPhoto = useRef<string | undefined>(undefined);
   const savedPhotoRef = useRef<string | undefined>(savedPhoto);
 
-  useEffect(() => {
-    setNote(savedNote);
-    setPhotoDraft(savedPhoto);
-    savedPhotoRef.current = savedPhoto;
-  }, [savedNote, savedPhoto]);
-
   useEffect(() => () => {
     const stagedUri = stagedPhoto.current;
     if (stagedUri && stagedUri !== savedPhotoRef.current) void deleteStoredPhoto(stagedUri);
