@@ -8,6 +8,8 @@ import favouritesReducer, {
   removeFavourite,
   saveTeamNote,
   deleteTeamNote,
+  deleteTeamPhoto,
+  saveTeamPhoto,
   toggleFavourite,
 } from '../features/favourites/favouritesSlice';
 import { saveFavourites } from '../features/favourites/favouritesStorage';
@@ -16,13 +18,21 @@ import { sportsApi } from '../api/sportsApi';
 
 const favouritePersistence = createListenerMiddleware();
 favouritePersistence.startListening({
-  matcher: isAnyOf(toggleFavourite, removeFavourite, saveTeamNote, deleteTeamNote, clearFavourites),
+  matcher: isAnyOf(toggleFavourite, removeFavourite, saveTeamNote, deleteTeamNote, saveTeamPhoto, deleteTeamPhoto, clearFavourites),
   effect: async (_action, listenerApi) => {
     const favourites = (listenerApi.getState() as { favourites: FavouriteState }).favourites;
+    const previous = (listenerApi.getOriginalState() as { favourites: FavouriteState }).favourites;
     if (!favourites.hydrated) return;
     try {
-      await saveFavourites(Object.values(favourites.teams), favourites.notes);
+      await saveFavourites(Object.values(favourites.teams), favourites.notes, favourites.photos);
       listenerApi.dispatch(favouritePersistenceSucceeded());
+      const previousPhotos = previous.photos;
+      for (const [teamId, oldUri] of Object.entries(previousPhotos)) {
+        if (favourites.photos[teamId] !== oldUri) {
+          const { deleteStoredPhoto } = await import('../features/notes/photoStorage');
+          await deleteStoredPhoto(oldUri);
+        }
+      }
     } catch {
       listenerApi.dispatch(favouritePersistenceFailed());
     }

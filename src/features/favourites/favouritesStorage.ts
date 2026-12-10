@@ -24,20 +24,20 @@ function normalizeStoredTeam(value: unknown): Team | null {
   };
 }
 
-function normalizeNotes(value: unknown, teams: Team[]): Record<string, string> {
+function normalizeStringMap(value: unknown, teams: Team[], maxLength: number): Record<string, string> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const teamIds = new Set(teams.map((team) => team.id));
   return Object.fromEntries(
     Object.entries(value as Record<string, unknown>)
       .filter(([teamId, note]) => teamIds.has(teamId) && typeof note === 'string' && note.trim().length > 0)
-      .map(([teamId, note]) => [teamId, (note as string).trim().slice(0, 500)]),
+      .map(([teamId, entry]) => [teamId, (entry as string).trim().slice(0, maxLength)]),
   );
 }
 
 export async function loadFavourites(): Promise<FavouritesHydration> {
   try {
     const stored = await AsyncStorage.getItem(STORAGE_KEY);
-    if (!stored) return { teams: [], notes: {} };
+    if (!stored) return { teams: [], notes: {}, photos: {} };
     const parsed: unknown = JSON.parse(stored);
     // Migrate the original v1 array format to the envelope used for notes and photos.
     const rawTeams = Array.isArray(parsed)
@@ -52,21 +52,26 @@ export async function loadFavourites(): Promise<FavouritesHydration> {
       if (team) unique.set(team.id, team);
     }
     const teams = [...unique.values()];
-    const notes = Array.isArray(parsed) ? {} : normalizeNotes((parsed as { notes?: unknown }).notes, teams);
-    return { teams, notes };
+    const notes = Array.isArray(parsed) ? {} : normalizeStringMap((parsed as { notes?: unknown }).notes, teams, 500);
+    const photos = Array.isArray(parsed) ? {} : normalizeStringMap((parsed as { photos?: unknown }).photos, teams, 4096);
+    return { teams, notes, photos };
   } catch {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);
     } catch {
       // A later write can recover from an unavailable/corrupted storage entry.
     }
-    return { teams: [], notes: {} };
+    return { teams: [], notes: {}, photos: {} };
   }
 }
 
 /** Queue writes so rapid favourite taps cannot leave an older snapshot on disk. */
-export function saveFavourites(teams: Team[], notes: Record<string, string>): Promise<void> {
-  const snapshot = JSON.stringify({ version: 2, teams, notes });
+export function saveFavourites(
+  teams: Team[],
+  notes: Record<string, string>,
+  photos: Record<string, string>,
+): Promise<void> {
+  const snapshot = JSON.stringify({ version: 3, teams, notes, photos });
   writeQueue = writeQueue
     .catch(() => undefined)
     .then(() => AsyncStorage.setItem(STORAGE_KEY, snapshot));

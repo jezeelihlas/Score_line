@@ -25,7 +25,15 @@
     "plugins": [
       "expo-secure-store",
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Scoreline uses your photos for memories you attach to favourite teams.",
+          "cameraPermission": "Scoreline uses your camera to take a photo for a favourite team.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

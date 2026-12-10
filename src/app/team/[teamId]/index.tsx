@@ -36,6 +36,7 @@ export default function TeamDetailsRoute() {
   const { data: team, error, isLoading, refetch } = useGetTeamByIdQuery(teamId, { skip: !validId });
   const isFavourite = useAppSelector((state) => Boolean(state.favourites.teams[teamId]));
   const savedNote = useAppSelector((state) => state.favourites.notes[teamId]);
+  const savedPhoto = useAppSelector((state) => state.favourites.photos[teamId]);
   const [badgeFailed, setBadgeFailed] = useState(false);
 
   if (!validId) {
@@ -113,6 +114,13 @@ export default function TeamDetailsRoute() {
         </View>
       ) : null}
 
+      {isFavourite && savedPhoto ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Your photo</Text>
+          <Image source={{ uri: savedPhoto }} style={styles.savedPhoto} resizeMode="cover" accessibilityLabel={`${team.name} personal photo`} />
+        </View>
+      ) : null}
+
       {team.fanArt.length > 0 ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Team imagery</Text>
@@ -132,7 +140,7 @@ export default function TeamDetailsRoute() {
 
       <View style={styles.actions}>
         <AppButton
-          label={isFavourite ? (savedNote ? 'Edit personal note' : 'Add a personal note') : 'Favourite this team to add a note'}
+          label={isFavourite ? (savedNote || savedPhoto ? 'Edit note & photo' : 'Add a personal note & photo') : 'Favourite this team to add a note & photo'}
           onPress={() => router.push({ pathname: '/team/[teamId]/note', params: { teamId: team.id } })}
           variant="secondary"
           disabled={!isFavourite}
@@ -208,5 +216,6 @@ const styles = StyleSheet.create({
   description: { color: colors.textSecondary, ...typography.body },
   gallery: { gap: spacing.sm },
   fanArt: { width: 240, height: 140, borderRadius: radius.md, backgroundColor: colors.surface },
+  savedPhoto: { width: '100%', height: 240, borderRadius: radius.card, backgroundColor: colors.surface },
   actions: { marginTop: spacing.xl },
 });
