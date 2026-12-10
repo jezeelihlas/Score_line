@@ -35,6 +35,7 @@ export default function TeamDetailsRoute() {
   const dispatch = useAppDispatch();
   const { data: team, error, isLoading, refetch } = useGetTeamByIdQuery(teamId, { skip: !validId });
   const isFavourite = useAppSelector((state) => Boolean(state.favourites.teams[teamId]));
+  const savedNote = useAppSelector((state) => state.favourites.notes[teamId]);
   const [badgeFailed, setBadgeFailed] = useState(false);
 
   if (!validId) {
@@ -100,6 +101,18 @@ export default function TeamDetailsRoute() {
         </View>
       ) : null}
 
+      {isFavourite && savedNote ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Your note</Text>
+          <Text style={styles.description}>{savedNote}</Text>
+          <AppButton
+            label="Edit note"
+            onPress={() => router.push({ pathname: '/team/[teamId]/note', params: { teamId: team.id } })}
+            variant="text"
+          />
+        </View>
+      ) : null}
+
       {team.fanArt.length > 0 ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Team imagery</Text>
@@ -119,7 +132,7 @@ export default function TeamDetailsRoute() {
 
       <View style={styles.actions}>
         <AppButton
-          label={isFavourite ? 'Add a personal note or photo' : 'Favourite this team to add a note or photo'}
+          label={isFavourite ? (savedNote ? 'Edit personal note' : 'Add a personal note') : 'Favourite this team to add a note'}
           onPress={() => router.push({ pathname: '/team/[teamId]/note', params: { teamId: team.id } })}
           variant="secondary"
           disabled={!isFavourite}

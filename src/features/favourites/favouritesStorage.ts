@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { FavouritesHydration } from './favouritesSlice';
 import type { Team } from '../teams/types';
 
 const STORAGE_KEY = 'scoreline.favourites.v1';
@@ -23,31 +24,49 @@ function normalizeStoredTeam(value: unknown): Team | null {
   };
 }
 
-export async function loadFavourites(): Promise<Team[]> {
+function normalizeNotes(value: unknown, teams: Team[]): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const teamIds = new Set(teams.map((team) => team.id));
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(([teamId, note]) => teamIds.has(teamId) && typeof note === 'string' && note.trim().length > 0)
+      .map(([teamId, note]) => [teamId, (note as string).trim().slice(0, 500)]),
+  );
+}
+
+export async function loadFavourites(): Promise<FavouritesHydration> {
   try {
     const stored = await AsyncStorage.getItem(STORAGE_KEY);
-    if (!stored) return [];
+    if (!stored) return { teams: [], notes: {} };
     const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed)) throw new Error('Invalid favourites data.');
+    // Migrate the original v1 array format to the envelope used for notes and photos.
+    const rawTeams = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === 'object' && 'teams' in parsed && Array.isArray(parsed.teams)
+        ? parsed.teams
+        : null;
+    if (!rawTeams) throw new Error('Invalid favourites data.');
     const unique = new Map<string, Team>();
-    for (const entry of parsed) {
+    for (const entry of rawTeams) {
       const team = normalizeStoredTeam(entry);
       if (team) unique.set(team.id, team);
     }
-    return [...unique.values()];
+    const teams = [...unique.values()];
+    const notes = Array.isArray(parsed) ? {} : normalizeNotes((parsed as { notes?: unknown }).notes, teams);
+    return { teams, notes };
   } catch {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);
     } catch {
       // A later write can recover from an unavailable/corrupted storage entry.
     }
-    return [];
+    return { teams: [], notes: {} };
   }
 }
 
 /** Queue writes so rapid favourite taps cannot leave an older snapshot on disk. */
-export function saveFavourites(teams: Team[]): Promise<void> {
-  const snapshot = JSON.stringify(teams);
+export function saveFavourites(teams: Team[], notes: Record<string, string>): Promise<void> {
+  const snapshot = JSON.stringify({ version: 2, teams, notes });
   writeQueue = writeQueue
     .catch(() => undefined)
     .then(() => AsyncStorage.setItem(STORAGE_KEY, snapshot));

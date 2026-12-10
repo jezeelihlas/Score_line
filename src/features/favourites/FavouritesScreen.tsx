@@ -11,6 +11,7 @@ import { colors, spacing, typography } from '../../theme';
 export default function FavouritesScreen() {
   const dispatch = useAppDispatch();
   const teamsById = useAppSelector((state) => state.favourites.teams);
+  const notes = useAppSelector((state) => state.favourites.notes);
   const persistenceError = useAppSelector((state) => state.favourites.persistenceError);
   const teams = useMemo(() => Object.values(teamsById).sort((a, b) => a.name.localeCompare(b.name)), [teamsById]);
 
@@ -34,6 +35,7 @@ export default function FavouritesScreen() {
         <TeamCard
           team={item}
           isFavourite
+          hasNote={Boolean(notes[item.id])}
           onPress={() => router.push({ pathname: '/team/[teamId]', params: { teamId: item.id } })}
           onToggleFavourite={() => dispatch(toggleFavourite(item))}
         />

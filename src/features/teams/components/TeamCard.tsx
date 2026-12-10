@@ -8,11 +8,13 @@ import { colors, radius, spacing, typography } from '../../../theme';
 type TeamCardProps = {
   team: Team;
   isFavourite: boolean;
+  hasNote?: boolean;
+  hasPhoto?: boolean;
   onPress: () => void;
   onToggleFavourite: () => void;
 };
 
-export function TeamCard({ team, isFavourite, onPress, onToggleFavourite }: TeamCardProps) {
+export function TeamCard({ team, isFavourite, hasNote = false, hasPhoto = false, onPress, onToggleFavourite }: TeamCardProps) {
   const [badgeFailed, setBadgeFailed] = useState(false);
   return (
     <View style={styles.card}>
@@ -33,6 +35,12 @@ export function TeamCard({ team, isFavourite, onPress, onToggleFavourite }: Team
           <Text numberOfLines={1} style={styles.name}>{team.name}</Text>
           <Text numberOfLines={1} style={styles.league}>{team.league}</Text>
           <Text numberOfLines={1} style={styles.stadium}>{team.stadium ?? 'Stadium details unavailable'}</Text>
+          {hasNote || hasPhoto ? (
+            <View style={styles.indicators}>
+              {hasNote ? <Feather name="edit-3" size={12} color={colors.primary} /> : null}
+              {hasPhoto ? <Feather name="image" size={12} color={colors.primary} /> : null}
+            </View>
+          ) : null}
         </View>
         <Text style={styles.chevron}>›</Text>
       </Pressable>
@@ -82,6 +90,7 @@ const styles = StyleSheet.create({
   name: { color: colors.text, ...typography.title },
   league: { color: colors.primary, ...typography.caption },
   stadium: { color: colors.textSecondary, ...typography.caption },
+  indicators: { flexDirection: 'row', gap: spacing.sm, marginTop: 2 },
   chevron: { color: colors.primary, fontSize: 28, paddingHorizontal: spacing.xs },
   favourite: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

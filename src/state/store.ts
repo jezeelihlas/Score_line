@@ -6,6 +6,8 @@ import favouritesReducer, {
   favouritePersistenceFailed,
   favouritePersistenceSucceeded,
   removeFavourite,
+  saveTeamNote,
+  deleteTeamNote,
   toggleFavourite,
 } from '../features/favourites/favouritesSlice';
 import { saveFavourites } from '../features/favourites/favouritesStorage';
@@ -14,12 +16,12 @@ import { sportsApi } from '../api/sportsApi';
 
 const favouritePersistence = createListenerMiddleware();
 favouritePersistence.startListening({
-  matcher: isAnyOf(toggleFavourite, removeFavourite, clearFavourites),
+  matcher: isAnyOf(toggleFavourite, removeFavourite, saveTeamNote, deleteTeamNote, clearFavourites),
   effect: async (_action, listenerApi) => {
     const favourites = (listenerApi.getState() as { favourites: FavouriteState }).favourites;
     if (!favourites.hydrated) return;
     try {
-      await saveFavourites(Object.values(favourites.teams));
+      await saveFavourites(Object.values(favourites.teams), favourites.notes);
       listenerApi.dispatch(favouritePersistenceSucceeded());
     } catch {
       listenerApi.dispatch(favouritePersistenceFailed());
