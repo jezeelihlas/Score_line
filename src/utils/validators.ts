@@ -1,0 +1,34 @@
+export type LoginValues = { username: string; password: string };
+export type RegistrationValues = {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+};
+
+export type FieldErrors<T extends string> = Partial<Record<T, string>>;
+
+export function validateLogin(values: LoginValues): FieldErrors<keyof LoginValues> {
+  const errors: FieldErrors<keyof LoginValues> = {};
+  if (!values.username.trim()) errors.username = 'Enter your username.';
+  if (!values.password) errors.password = 'Enter your password.';
+  return errors;
+}
+
+export function validateRegistration(
+  values: RegistrationValues,
+): FieldErrors<keyof RegistrationValues> {
+  const errors: FieldErrors<keyof RegistrationValues> = {};
+  if (!values.name.trim()) errors.name = 'Enter your name.';
+  if (!values.username.trim()) errors.username = 'Choose a username.';
+  if (!values.email.trim()) errors.email = 'Enter your email address.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errors.email = 'Enter a valid email address.';
+  }
+  if (values.password.length < 8) errors.password = 'Use at least 8 characters.';
+  if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = 'Passwords do not match.';
+  }
+  return errors;
+}
