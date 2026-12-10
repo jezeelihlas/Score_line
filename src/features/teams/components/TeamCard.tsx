@@ -42,7 +42,7 @@ export function TeamCard({ team, isFavourite, hasNote = false, hasPhoto = false,
             </View>
           ) : null}
         </View>
-        <Text style={styles.chevron}>›</Text>
+        <Feather name="chevron-right" size={22} color={colors.primary} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -91,6 +91,5 @@ const styles = StyleSheet.create({
   league: { color: colors.primary, ...typography.caption },
   stadium: { color: colors.textSecondary, ...typography.caption },
   indicators: { flexDirection: 'row', gap: spacing.sm, marginTop: 2 },
-  chevron: { color: colors.primary, fontSize: 28, paddingHorizontal: spacing.xs },
   favourite: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
