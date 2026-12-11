@@ -5,13 +5,18 @@ import { Feather } from '@expo/vector-icons';
 import { AppButton } from '../../components/AppButton';
 import { clearAuthSession } from '../../features/auth/authStorage';
 import { loggedOut } from '../../features/auth/authSlice';
+import { saveFavourites } from '../../features/favourites/favouritesStorage';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { colors, radius, spacing, typography } from '../../theme';
 
 export default function ProfileRoute() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const teams = useAppSelector((state) => state.favourites.teams);
+  const notes = useAppSelector((state) => state.favourites.notes);
+  const photos = useAppSelector((state) => state.favourites.photos);
   const logout = async () => {
+    await saveFavourites(Object.values(teams), notes, photos);
     await clearAuthSession();
     dispatch(loggedOut());
     router.replace('/(auth)/welcome');
