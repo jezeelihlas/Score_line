@@ -67,13 +67,13 @@ export default function LoginScreen({
 
           <View style={styles.form}>
             <AppInput
-              label="Username"
+              label="Username or email"
               value={username}
               onChangeText={(value) => {
                 setUsername(value);
                 if (submitted) setErrors(validateLogin({ username: value, password }));
               }}
-              placeholder="Your username"
+              placeholder="Your username or email"
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="next"

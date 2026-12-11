@@ -25,7 +25,7 @@ export function validateTeamMemory(values: TeamMemoryValues): FieldErrors<'note'
 
 export function validateLogin(values: LoginValues): FieldErrors<keyof LoginValues> {
   const errors: FieldErrors<keyof LoginValues> = {};
-  if (!values.username.trim()) errors.username = 'Enter your username.';
+  if (!values.username.trim()) errors.username = 'Enter your username or email.';
   if (!values.password) errors.password = 'Enter your password.';
   return errors;
 }

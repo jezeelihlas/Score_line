@@ -65,10 +65,19 @@ function toUser(user: ApiUser): AuthUser {
 }
 
 export async function login(values: LoginValues): Promise<AuthSession> {
+  let username = values.username.trim();
+  if (username.includes('@')) {
+    const match = await request<{ users?: { username?: string }[] }>(
+      `/users/filter?key=email&value=${encodeURIComponent(username.toLowerCase())}&limit=1&select=username`,
+    );
+    username = match.users?.[0]?.username ?? '';
+    if (!username) throw new Error('No demo account was found for that email address.');
+  }
+
   const result = await request<ApiUser>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({
-      username: values.username.trim(),
+      username,
       password: values.password,
       expiresInMins: 60,
     }),

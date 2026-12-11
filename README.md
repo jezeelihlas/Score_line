@@ -88,7 +88,7 @@ src/
 
 ## API integration
 
-Login first checks for a locally created account on this device; if none exists, it calls `POST https://dummyjson.com/auth/login` for a DummyJSON demo account. Session restore checks remote sessions with `/auth/me` and tries `/auth/refresh` after an unauthorized response. Registration stores an on-device account and makes a best-effort `POST /users/add` request. DummyJSON simulates creation and does not retain new users, so the local account store is what allows that username/password to work again on this device.
+Login first checks for a locally created account on this device; if none exists, it calls DummyJSON for a demo account. Demo accounts can be entered with their username or email; email is resolved to the username before authentication. For example, `emily.johnson@x.dummyjson.com` / `emilyspass` (or `emilys` / `emilyspass`) is a demo login. Session restore checks remote sessions with `/auth/me` and tries `/auth/refresh` after an unauthorized response. Registration stores an on-device account and makes a best-effort `POST /users/add` request. DummyJSON simulates creation and does not retain new users, so the local account store is what allows that username/password to work again on this device.
 
 RTK Query requests the English Premier League list from TheSportsDB and loads a team's details by ID. A mapper converts provider responses into the app's `Team` type. Search filters the loaded team list locally. Images in the Home spotlight and details come from the API response. Results depend on the public API tier and service availability.
 

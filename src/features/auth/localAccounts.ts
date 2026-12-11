@@ -9,6 +9,7 @@ import type { AuthSession, AuthUser } from '../../api/authApi';
 import type { LoginValues, RegistrationValues } from '../../utils/validators';
 
 const ACCOUNT_KEY_PREFIX = 'scoreline.local.account.v1.';
+const EMAIL_INDEX_KEY_PREFIX = 'scoreline.local.email.v1.';
 // Keep unit tests fast; app builds always use the full PBKDF2 work factor.
 const PASSWORD_HASH_ITERATIONS = process.env.NODE_ENV === 'test' ? 1_000 : 600_000;
 const PASSWORD_HASH_LENGTH = 32;
@@ -29,6 +30,10 @@ function normalizeUsername(username: string): string {
 
 function accountStorageKey(username: string): string {
   return `${ACCOUNT_KEY_PREFIX}${encodeURIComponent(normalizeUsername(username))}`;
+}
+
+function emailIndexKey(email: string): string {
+  return `${EMAIL_INDEX_KEY_PREFIX}${encodeURIComponent(email.trim().toLocaleLowerCase())}`;
 }
 
 function webStorage(): Storage | null {
@@ -71,6 +76,14 @@ async function readStoredAccount(username: string): Promise<LocalAccount | null>
   return account;
 }
 
+async function readUsernameForEmail(email: string): Promise<string | null> {
+  const key = emailIndexKey(email);
+  const browserStorage = webStorage();
+  return Platform.OS === 'web'
+    ? browserStorage?.getItem(key) ?? null
+    : await SecureStore.getItemAsync(key);
+}
+
 async function saveStoredAccount(account: LocalAccount): Promise<void> {
   const serialized = JSON.stringify(account);
   const key = accountStorageKey(account.usernameKey);
@@ -78,9 +91,11 @@ async function saveStoredAccount(account: LocalAccount): Promise<void> {
   if (Platform.OS === 'web') {
     if (!browserStorage) throw new Error('Browser storage is unavailable.');
     browserStorage.setItem(key, serialized);
+    browserStorage.setItem(emailIndexKey(account.user.email), account.usernameKey);
     return;
   }
   await SecureStore.setItemAsync(key, serialized);
+  await SecureStore.setItemAsync(emailIndexKey(account.user.email), account.usernameKey);
 }
 
 async function derivePasswordHash(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
@@ -111,6 +126,9 @@ export async function createLocalAccount(values: RegistrationValues): Promise<Au
   if (await readStoredAccount(usernameKey)) {
     throw new Error('That username is already registered on this device.');
   }
+  if (await readUsernameForEmail(values.email)) {
+    throw new Error('That email is already registered on this device.');
+  }
 
   const salt = await Crypto.getRandomBytesAsync(PASSWORD_SALT_LENGTH);
   const passwordHash = await derivePasswordHash(values.password, salt, PASSWORD_HASH_ITERATIONS);
@@ -134,7 +152,10 @@ export async function createLocalAccount(values: RegistrationValues): Promise<Au
 }
 
 export async function authenticateLocalAccount(values: LoginValues): Promise<AuthSession | null> {
-  const account = await readStoredAccount(values.username);
+  const identifier = values.username.trim();
+  const username = identifier.includes('@') ? await readUsernameForEmail(identifier) : identifier;
+  if (!username) return null;
+  const account = await readStoredAccount(username);
   if (!account) return null;
 
   const actualHash = await derivePasswordHash(
