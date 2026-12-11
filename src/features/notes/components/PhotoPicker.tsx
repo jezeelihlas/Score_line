@@ -37,6 +37,18 @@ export function PhotoPicker({ teamId, photoUri, onPhotoChange }: PhotoPickerProp
         : await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [4, 3], quality: 0.85 });
       if (result.canceled || !result.assets[0]) return;
       const asset = result.assets[0];
+      if (!asset.uri || (asset.type && asset.type !== 'image')) {
+        setError('Choose a valid image file.');
+        return;
+      }
+      if (asset.mimeType && !asset.mimeType.startsWith('image/')) {
+        setError('The selected file must be an image.');
+        return;
+      }
+      if (asset.fileSize !== undefined && asset.fileSize > 10 * 1024 * 1024) {
+        setError('Choose an image smaller than 10 MB.');
+        return;
+      }
       const durableUri = await persistSelectedPhoto(asset.uri, teamId, asset.fileName);
       onPhotoChange(durableUri);
     } catch {

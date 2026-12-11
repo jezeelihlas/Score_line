@@ -9,6 +9,20 @@ export type RegistrationValues = {
 
 export type FieldErrors<T extends string> = Partial<Record<T, string>>;
 
+export type TeamMemoryValues = { note: string; photoUri?: string; hasExistingMemory?: boolean };
+
+export function validateTeamMemory(values: TeamMemoryValues): FieldErrors<'note'> {
+  const errors: FieldErrors<'note'> = {};
+  const note = values.note.trim();
+
+  if (values.note.length > 500) errors.note = 'Keep your note within 500 characters.';
+  else if (!note && !values.photoUri && !values.hasExistingMemory) {
+    errors.note = 'Add a note or photo before saving.';
+  }
+
+  return errors;
+}
+
 export function validateLogin(values: LoginValues): FieldErrors<keyof LoginValues> {
   const errors: FieldErrors<keyof LoginValues> = {};
   if (!values.username.trim()) errors.username = 'Enter your username.';

@@ -24,6 +24,7 @@ import { PhotoPicker } from './components/PhotoPicker';
 import { deleteStoredPhoto } from './photoStorage';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { colors, radius, spacing, typography } from '../../theme';
+import { validateTeamMemory } from '../../utils/validators';
 
 export default function NotePhotoScreen({ teamId }: { teamId: string }) {
   const dispatch = useAppDispatch();
@@ -36,6 +37,7 @@ export default function NotePhotoScreen({ teamId }: { teamId: string }) {
   const [note, setNote] = useState(savedNote);
   const [photoDraft, setPhotoDraft] = useState<string | undefined>(savedPhoto);
   const [saveError, setSaveError] = useState<string>();
+  const [noteError, setNoteError] = useState<string>();
   const stagedPhoto = useRef<string | undefined>(undefined);
   const savedPhotoRef = useRef<string | undefined>(savedPhoto);
 
@@ -49,6 +51,14 @@ export default function NotePhotoScreen({ teamId }: { teamId: string }) {
   }
 
   const save = () => {
+    const validation = validateTeamMemory({
+      note,
+      photoUri: photoDraft,
+      hasExistingMemory: Boolean(savedNote || savedPhoto),
+    });
+    setNoteError(validation.note);
+    if (validation.note) return;
+
     void (async () => {
       setSaveError(undefined);
       const nextNotes = { ...notes };
@@ -85,6 +95,11 @@ export default function NotePhotoScreen({ teamId }: { teamId: string }) {
     }
     stagedPhoto.current = uri && uri !== savedPhotoRef.current ? uri : undefined;
     setPhotoDraft(uri);
+    setNoteError(validateTeamMemory({
+      note,
+      photoUri: uri,
+      hasExistingMemory: Boolean(savedNote || savedPhoto),
+    }).note);
   };
 
   return (
@@ -103,15 +118,25 @@ export default function NotePhotoScreen({ teamId }: { teamId: string }) {
           <TextInput
             accessibilityLabel={`Personal note for ${team.name}`}
             value={note}
-            onChangeText={setNote}
+            onChangeText={(value) => {
+              setNote(value);
+              if (noteError) {
+                setNoteError(validateTeamMemory({
+                  note: value,
+                  photoUri: photoDraft,
+                  hasExistingMemory: Boolean(savedNote || savedPhoto),
+                }).note);
+              }
+            }}
             placeholder="Write a note about this team…"
             placeholderTextColor={colors.textSecondary}
             multiline
             maxLength={500}
             textAlignVertical="top"
-            style={styles.input}
+            style={[styles.input, noteError ? styles.invalidInput : undefined]}
           />
           <Text style={styles.counter}>{note.length}/500</Text>
+          {noteError ? <Text accessibilityRole="alert" style={styles.error}>{noteError}</Text> : null}
 
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
 
@@ -146,6 +171,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     ...typography.body,
   },
+  invalidInput: { borderColor: colors.error },
   counter: { alignSelf: 'flex-end', color: colors.textSecondary, ...typography.caption, marginTop: spacing.xs },
   error: { color: colors.error, ...typography.caption },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
