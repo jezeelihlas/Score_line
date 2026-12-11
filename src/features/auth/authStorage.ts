@@ -33,17 +33,29 @@ export async function loadAuthSession(): Promise<AuthSession | null> {
       : await SecureStore.getItemAsync(SESSION_KEY);
     if (!serialized) return null;
     const parsed = JSON.parse(serialized) as Partial<AuthSession>;
-    if (
-      typeof parsed.accessToken !== 'string' ||
-      typeof parsed.refreshToken !== 'string' ||
-      !parsed.user ||
+    if (!parsed.user ||
       typeof parsed.user.id !== 'number' ||
       typeof parsed.user.username !== 'string'
     ) {
       await clearAuthSession();
       return null;
     }
-    return parsed as AuthSession;
+    if (parsed.source === 'local') {
+      return {
+        source: 'local',
+        accessToken: '',
+        refreshToken: '',
+        user: parsed.user,
+      };
+    }
+    if (
+      typeof parsed.accessToken !== 'string' ||
+      typeof parsed.refreshToken !== 'string'
+    ) {
+      await clearAuthSession();
+      return null;
+    }
+    return { ...parsed, source: 'dummyjson' } as AuthSession;
   } catch {
     await clearAuthSession();
     return null;

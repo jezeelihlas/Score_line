@@ -29,6 +29,10 @@ function SessionBootstrap() {
         if (active) dispatch(sessionRestored(null));
         return;
       }
+      if (session.source === 'local') {
+        if (active) dispatch(sessionRestored(session.user));
+        return;
+      }
       try {
         const user = await fetchCurrentUser(session.accessToken);
         if (active) dispatch(sessionRestored(user));

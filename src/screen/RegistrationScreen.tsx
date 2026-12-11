@@ -92,7 +92,7 @@ export default function RegistrationScreen({
             </Pressable>
 
             <Text style={styles.disclaimer}>
-              Account creation is simulated for this assignment. The demo API may not save accounts for later sign in.
+              Your account is saved on this device so you can sign in again. It will not sync to other devices.
             </Text>
             {apiError ? <Text accessibilityRole="alert" style={styles.apiError}>{apiError}</Text> : null}
             <AppButton label="Create Account" onPress={submit} loading={loading} />

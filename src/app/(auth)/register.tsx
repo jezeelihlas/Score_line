@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 
-import { getErrorMessage, register } from '../../api/authApi';
+import { getErrorMessage } from '../../api/authApi';
+import { registerAccount } from '../../features/auth/authService';
 import RegistrationScreen from '../../screen/RegistrationScreen';
 import type { RegistrationValues } from '../../utils/validators';
 
@@ -14,10 +15,10 @@ export default function RegisterRoute() {
     setLoading(true);
     setError(undefined);
     try {
-      await register(values);
+      await registerAccount(values);
       Alert.alert(
-        'Account request complete',
-        'Registration is simulated by DummyJSON and does not create a permanent sign-in account. Sign in with a supported demo user.',
+        'Account created',
+        'Your account is saved on this device. Sign in with your new username and password. It will not sync to other devices.',
       );
       router.replace('/(auth)/login');
     } catch (cause) {

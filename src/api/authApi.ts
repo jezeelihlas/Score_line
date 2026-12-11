@@ -15,6 +15,7 @@ export type AuthSession = {
   accessToken: string;
   refreshToken: string;
   user: AuthUser;
+  source?: 'dummyjson' | 'local';
 };
 
 type ApiUser = Partial<AuthUser> & {
@@ -76,6 +77,7 @@ export async function login(values: LoginValues): Promise<AuthSession> {
     throw new Error('Sign in succeeded without a session token. Please try again.');
   }
   return {
+    source: 'dummyjson',
     accessToken: result.accessToken,
     refreshToken: result.refreshToken,
     user: toUser(result),

@@ -22,6 +22,9 @@ export function validateRegistration(
   const errors: FieldErrors<keyof RegistrationValues> = {};
   if (!values.name.trim()) errors.name = 'Enter your name.';
   if (!values.username.trim()) errors.username = 'Choose a username.';
+  else if (!/^[a-zA-Z0-9._-]{3,32}$/.test(values.username.trim())) {
+    errors.username = 'Use 3-32 letters, numbers, dots, underscores, or hyphens.';
+  }
   if (!values.email.trim()) errors.email = 'Enter your email address.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
     errors.email = 'Enter a valid email address.';

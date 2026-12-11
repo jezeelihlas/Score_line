@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 
-import { login, getErrorMessage } from '../../api/authApi';
+import { getErrorMessage } from '../../api/authApi';
+import { signIn } from '../../features/auth/authService';
 import LoginScreen from '../../screen/LoginScreen';
 import { useAppDispatch } from '../../state/hooks';
 import { loginSucceeded } from '../../features/auth/authSlice';
@@ -17,7 +18,7 @@ export default function LoginRoute() {
     setLoading(true);
     setError(undefined);
     try {
-      const session = await login(values);
+      const session = await signIn(values);
       await saveAuthSession(session);
       dispatch(loginSucceeded(session.user));
       router.replace('/(tabs)');

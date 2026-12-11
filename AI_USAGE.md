@@ -6,6 +6,7 @@ Codex was used as a coding assistant for Scoreline. It helped inspect the existi
 
 - Building the shared Premium Gold theme and reusable UI components.
 - Implementing authentication, TheSportsDB integration, navigation, favourites, notes, and photo handling.
+- Updating registration so a user-created local account can sign in again on the same device.
 - Adding automated tests and configuring Jest and ESLint.
 - Drafting the README and demo walkthrough plan.
 
@@ -19,7 +20,8 @@ I reviewed the app structure, API calls, Redux state, storage logic, and UI chan
 
 ## Important limitations
 
-- DummyJSON registration is simulated and does not create a permanent account.
+- DummyJSON registration is simulated. Scoreline stores local account password verifiers so a new user can sign in again on the same device; accounts do not sync between devices.
+- Passwords are not saved as plain text; native verifiers are kept in SecureStore and web verifiers in browser local storage.
 - Native sessions use Expo SecureStore. Web uses `sessionStorage`, which does not provide the same security guarantees.
 - Photo attachments require Android or iOS; web photo attachment is not implemented.
 
