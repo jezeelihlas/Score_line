@@ -30,7 +30,6 @@ export default function ProfileRoute() {
         <Text style={styles.infoTitle}>About Scoreline</Text>
         <Text style={styles.infoText}>Discover. Follow. Favourite.</Text>
         <Text style={styles.infoText}>Your personal space for sports teams, memories and matchday notes.</Text>
-        <Text style={styles.version}>IN3210 · Assignment 2</Text>
       </View>
       <AppButton label="Log Out" variant="secondary" onPress={() => void logout()} icon={<Feather name="log-out" size={18} color={colors.text} />} />
     </View>
@@ -73,5 +72,4 @@ const styles = StyleSheet.create({
   },
   infoTitle: { color: colors.text, ...typography.title },
   infoText: { color: colors.textSecondary, ...typography.caption },
-  version: { color: colors.primary, ...typography.caption, marginTop: spacing.xs },
 });
